@@ -1,4 +1,5 @@
-"""Browser smoke test + screenshots of every view. Usage: python3 tests/smoke.py"""
+"""Browser smoke test + screenshots of every Project 2 view. Usage: python3 tests/smoke.py
+Fails (exit 1) on any console error, page error, failed browser check, or withheld explanation."""
 import os, sys, http.server, threading, functools
 from playwright.sync_api import sync_playwright
 
@@ -11,58 +12,90 @@ srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8765), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 errors = []
+def watch(pg, tag=""):
+    pg.on("console", lambda m: m.type == "error" and "ERR_FAILED" not in m.text and errors.append(f"{tag}console: {m.text}"))
+    pg.on("pageerror", lambda e: errors.append(f"{tag}pageerror: {e}"))
+    pg.route("**/fonts.googleapis.com/**", lambda r: r.abort())
+    pg.route("**/fonts.gstatic.com/**", lambda r: r.abort())
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={"width": 1440, "height": 950}, device_scale_factor=1.5)
-    pg.on("console", lambda m: m.type in ("error", "warning") and errors.append(f"console {m.type}: {m.text}"))
-    pg.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
-    pg.route("**/fonts.googleapis.com/**", lambda r: r.abort())
-    pg.route("**/fonts.gstatic.com/**", lambda r: r.abort())
+    watch(pg)
     pg.goto("http://127.0.0.1:8765/index.html")
-    pg.wait_for_timeout(800)
+    pg.wait_for_timeout(900)
     pg.screenshot(path=f"{OUT}/hero.png")
     pg.evaluate("document.body.classList.add('capture')")
 
     def shot(sel, name, before=None, wait=900):
         el = pg.locator(sel)
         el.scroll_into_view_if_needed()
-        pg.evaluate(f"document.querySelector('{sel}').classList.add('in')")
         if before: before()
         pg.wait_for_timeout(wait)
         el.screenshot(path=f"{OUT}/{name}.png")
 
-    shot("#v1", "view1", lambda: pg.click('#v1presets button[data-s="+"]') or pg.wait_for_timeout(300) or pg.evaluate("window.__app.setQubit(1.0, 2.4, {animate:true})"))
-    shot("#v2", "view2", lambda: (pg.click("#v2m1000"), pg.click("#v2m100")))
+    shot("#v1", "view1", lambda: (pg.fill("#v1z", "8"), pg.dispatch_event("#v1z", "input")))
+    shot("#v2", "view2", lambda: pg.click('#v2presets button[data-s="+"]'))
     def v3():
-        pg.click('#v3 .gate[data-g="Z"]'); pg.click("#v3play")
-    shot("#v3", "view3", v3, wait=1900)
-    shot("#v4", "view4", lambda: pg.click("#v4finish"))
+        pg.click("#v3m1"); pg.wait_for_timeout(900); pg.click("#v3play")
+    shot("#v3", "view3", v3, wait=4200)
+    def v4():
+        pg.click('#v4input button[data-i="0"]'); pg.click("#v4copyBtn")
+        pg.click('#v4input button[data-i="+"]'); pg.click("#v4copyBtn")
+        pg.click('#v4 .gate[data-g="X"]'); pg.click("#v4play")
+    shot("#v4", "view4", v4, wait=3200)
     def v5():
-        pg.select_option("#v5filter", "all")
+        for _ in range(6):
+            pg.click("#v5next"); pg.wait_for_timeout(3600 if _ == 1 else 150)
+        pg.click("#v5table tbody tr:nth-child(3)")
     shot("#v5", "view5", v5)
-    def v6():
-        pg.click('#poll button[data-a="25"]')
-    shot("#v6", "view6", v6)
-    shot("#v7", "view7", lambda: None, wait=1200)
-    def model():
-        pg.click("#runChecks")
-    shot("#model", "model", model, wait=2500)
-    print(pg.inner_text("#checkTime"))
-    # extra interactions: v5 errors filter, v4 play a bit
-    pg.select_option("#v5filter", "errors")
-    rows = pg.locator("#v5table tbody tr").count()
-    print("error rows:", rows)
-    pg.click("#v4reset"); pg.click("#v4play"); pg.wait_for_timeout(2500)
-    print("v4 progress after play:", pg.evaluate("window.__app.ex4.progress"))
-    pg.locator("#v4").screenshot(path=f"{OUT}/view4_playing.png")
-    # mobile
+    shot("#v6", "view6", wait=1600)
+    shot("#v7", "view7", lambda: (pg.fill("#v7L", "120"), pg.dispatch_event("#v7L", "input")), wait=1600)
+    def v8():
+        pg.locator("#v8chart svg rect[tabindex='0']").nth(3).click()
+    shot("#v8", "view8", v8)
+    shot("#v9", "view9", lambda: pg.click("#v9mc"))
+    shot("#v10", "view10", lambda: pg.click("#v10sync"))
+    shot("#model", "model", lambda: pg.click("#runChecks"), wait=6000)
+    print("checks:", pg.inner_text("#checkTime"))
+    fails = pg.locator("#checks .badge.fail").count()
+    if fails: errors.append(f"{fails} browser checks failed")
+    print(pg.inner_text("#valLog"))
+    withheld = pg.locator(".vbadge.bad").count()
+    if withheld: errors.append(f"{withheld} explanations withheld: " + pg.evaluate("window.QS.vlog.last.join('; ')"))
+
+    # coordination: View 6 slider drives Views 8 to 10
+    pg.fill("#v6f", "0"); pg.dispatch_event("#v6f", "input"); pg.wait_for_timeout(300)
+    print("after f=0 →", pg.inner_text("#v9read").replace("\n", " | ")[:160])
+    # B3: more check bits than sifted bits in the selected run
+    pg.fill("#v8n", "0"); pg.dispatch_event("#v8n", "input")
+    pg.locator("#v8chart svg rect[tabindex='0']").first.click()
+    pg.fill("#v9m", "400"); pg.dispatch_event("#v9m", "input"); pg.wait_for_timeout(200)
+    b3 = "test disabled" in pg.inner_text("#v9read")
+    print("B3 test disabled shown:", b3)
+    if not b3: errors.append("B3 not shown")
+    pg.evaluate("document.body.classList.remove('capture')")
+    # reduced motion toggle
+    pg.click("#motionBtn"); pg.wait_for_timeout(200)
+    print("motion button:", pg.inner_text("#motionBtn"))
+    # glossary
+    pg.click("#glossBtn"); pg.wait_for_timeout(200)
+    pg.locator("#glossary").screenshot(path=f"{OUT}/glossary.png"); pg.click("#glossClose")
+
+    # mobile layout
     m = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
-    m.on("pageerror", lambda e: errors.append(f"mobile pageerror: {e}"))
-    m.goto("http://127.0.0.1:8765/index.html"); m.wait_for_timeout(600)
-    sw = m.evaluate("document.documentElement.scrollWidth")
-    print("mobile scrollWidth:", sw)
-    m.locator("#v5").scroll_into_view_if_needed(); m.evaluate("document.querySelectorAll('.view').forEach(v=>v.classList.add('in'))")
-    m.wait_for_timeout(500); m.screenshot(path=f"{OUT}/mobile_v5.png")
+    watch(m, "mobile ")
+    m.goto("http://127.0.0.1:8765/index.html"); m.wait_for_timeout(900)
+    m.screenshot(path=f"{OUT}/mobile_top.png")
+    m.locator("#v6").scroll_into_view_if_needed(); m.wait_for_timeout(800)
+    m.locator("#v6").screenshot(path=f"{OUT}/mobile_view6.png")
+    wide = m.evaluate("document.documentElement.scrollWidth > innerWidth + 2")
+    if wide: errors.append("mobile: horizontal overflow")
+    # the midterm is still reachable
+    mt = b.new_page(); watch(mt, "midterm ")
+    r = mt.goto("http://127.0.0.1:8765/midterm/index.html"); mt.wait_for_timeout(600)
+    print("midterm status:", r.status, mt.title())
     b.close()
 srv.shutdown()
-print("\n".join(errors) or "no console errors")
+print("\n".join(errors) if errors else "NO ERRORS")
+sys.exit(1 if errors else 0)

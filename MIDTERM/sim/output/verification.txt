@@ -1,14 +1,11 @@
-[PASS] Full intercept QBER, 200 seeds (N=10000, f=100%, p=0): pooled QBER=24.94% (expected 25% +/- 0.08 pts); 190/200 single runs inside their 95% interval
-[PASS] Seed 42 shown as an expected 5% miss (informational): QBER=23.72%, 2.08 standard errors from 25%
-[PASS] Sifted fraction about 50%: 4995/10000 = 49.95%
-[PASS] Half intercept QBER (N=10000, f=50%): QBER=12.41% (expected 12.5% +/- 0.92 pts)
-[PASS] P(0) at theta = pi/3 equals 75%: 0.750000
-[PASS] P(0) at theta = pi/2 equals 50%: 0.500000
-[PASS] Detection with m=17, f=100% is at least 99%: 99.25%
-[PASS] Theory QBER f=0, p=2% equals 2%: 2.000%
-[PASS] BOUNDARY f=0, p=0 gives exactly 0 errors: errors=0 of 5024 sifted
-[PASS] BOUNDARY N=1 handles an empty sifted key: sifted=0, qber=undefined (shown as n/a)
-[PASS] BOUNDARY theta=0 gives P(0)=100%: 1.0
-[PASS] BOUNDARY theta=pi gives P(0)=0%: 3.75e-33
-[PASS] BOUNDARY m=0 gives detection 0%: 0.0
-[PASS] BOUNDARY f=100% means every qubit intercepted: all eve_on = 1
+[PASS] C1 Secret fraction 1 - 2h(E) reaches 0 at 11.0%: E* = 11.0028%
+[PASS] C2 Eve 50%, noise 3%: pooled QBER matches 14.75%: pooled 14.767% (95% interval 14.698 to 14.837%), theory 14.75%
+[PASS] C3 Errors tagged by cause add up to the total (50 runs): eve + noise = total in every run
+[PASS] C4 95% Wilson intervals contain 25% about 95% of the time: 960/1000 runs covered (target 930 to 970)
+[PASS] C5 False alarm (m=50, tau=11%, p=3%) is 0.37%; detection at f=50% is 76.6%: exact false alarm 0.374%, Monte Carlo 0.373%, detection 76.61%
+[PASS] C6 Channel at 100 km (GYS defaults): QBER and key rate: eta 3.574e-04, QBER 3.521%, key rate 1.006e-04 bits/pulse
+[PASS] B1 No Eve, no noise, no dark counts: 0 errors and secret fraction 1: errors 0, r = 1.0
+[PASS] B2 Empty sifted key: QBER undefined (shown as n/a): sifted 0
+[PASS] B4 Very long fiber: QBER near 50% and key rate exactly 0: QBER 50.0%, rate 0.0
+[PASS] B5 Detection with m = 0 is 0: reject_prob(m=0) = 0
+[PASS] B6 Full interception: every qubit intercepted: all eve_on = 1

@@ -40,7 +40,7 @@
       this.opts = Object.assign(
         { orbit: true, draggableTip: false, onTipDrag: null, autoRotate: 0, labels: true,
           showAngles: false, showProjection: false, yaw: -0.95, pitch: 0.3, scale: 0.34,
-          color: null, compact: false },
+          color: null, compact: false, markers: null },
         opts
       );
       this.vec = { x: 0, y: 0, z: 1 };
@@ -142,6 +142,16 @@
       cv.addEventListener("pointerup", end);
       cv.addEventListener("pointercancel", end);
       cv.addEventListener("dblclick", () => this.resetView());
+      cv.addEventListener("keydown", (e) => {
+        const step = 0.12;
+        if (e.key === "ArrowLeft") this.yaw -= step;
+        else if (e.key === "ArrowRight") this.yaw += step;
+        else if (e.key === "ArrowUp") this.pitch = Math.max(-1.3, this.pitch - step);
+        else if (e.key === "ArrowDown") this.pitch = Math.min(1.3, this.pitch + step);
+        else if (e.key === "Home") { this.resetView(); }
+        else return;
+        e.preventDefault(); this.request();
+      });
     }
 
     _resize() {
@@ -275,6 +285,11 @@
         const k = this.axis, s = 1.3;
         this._line({ x: -k.x * s, y: -k.y * s, z: -k.z * s }, { x: k.x * s, y: k.y * s, z: k.z * s }, c.pred, 1.6, 0.9, [6, 4]);
       }
+      if (this.opts.markers) this.opts.markers.forEach((mk) => {
+        const P = this.project(mk.v), rr = this.opts.compact ? 5 : 9;
+        g.beginPath(); g.arc(P.sx, P.sy, rr, 0, TAU); g.lineWidth = 2.2; g.strokeStyle = mk.color;
+        g.globalAlpha = P.d < 0 ? 0.45 : 1; g.stroke(); g.globalAlpha = 1;
+      });
       if (this.opts.showProjection) this._drawProjection();
       if (this.opts.showAngles) this._drawAngles();
       this._drawTrail(true);

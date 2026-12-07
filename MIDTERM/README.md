@@ -1,89 +1,68 @@
-# Catching a Quantum Spy
+# Catching a Quantum Spy, Part 2: Noise or Eavesdropper?
 
-**Can a spy read a quantum message without getting caught?**
-An interactive scientific story about qubits, the Bloch sphere, and BB84 quantum key distribution.
+An uncertainty aware interactive story about BB84 quantum key distribution. When Alice and Bob see errors in their key, how can they tell a spy from ordinary noise, and how sure can they be?
 
-CPS 5745 Interactive Information Visualization, Midterm Project. David Arosemena, Kean University, Fall 2026.
+CPS 5745 Interactive Information Visualization, Final Project (Project 2). David Arosemena, Kean University, Fall 2026. Instructor: Dr. Kumar.
 
-> **Simulation.** Every value comes from an idealized, documented model of single qubits and the BB84 protocol (Bennett & Brassard, 1984), not from real quantum hardware.
+Live site: https://catching-a-quantum-spy-by-davidaro.onrender.com/
+Project 1 (midterm) is kept unchanged at `/midterm/`.
 
-## The seven views
+> **Simulation vs published data.** Simulated values (dashed marks, SIMULATION badge) come from a documented model of ideal single photons and the intercept and resend attack. Published values (solid squares, PUBLISHED DATA badge) are cited per row and are never mixed into the simulation.
+
+## The ten views
 
 | # | Act | View | Main variables | Key interactions |
 |---|-----|------|----------------|------------------|
-| 1 | Beginning | A qubit is a point on a sphere (3D) | θ, φ | drag the arrow tip, sliders, named states, orbit, reset |
-| 2 | Beginning | Measuring turns an arrow into odds | θ, shots S, basis | measure ×1 / ×100 / ×1000, basis toggle, hover bars, reset |
-| 3 | Middle | Gates rotate the qubit (3D animation) | gate sequence, basis | build a circuit, play / pause / step, reset |
-| 4 | Middle | The BB84 key exchange | N, seed | play / pause / step / finish, speed, click a row to inspect, reset |
-| 5 | Middle | Enter Eve: intercept and resend | f, N | f slider, filter rows (errors only, etc.), click a row for side-by-side spheres |
-| 6 | Ending | The error rate reveals the spy | f, p, N, R | noise and sample sliders, scenario toggles, hover points, class question |
-| 7 | Ending | How many bits until we're sure? | f, m | f and m sliders, compare curves, play m, Monte Carlo dots, reset |
+| 1 | Context | Why it matters now (Mosca's inequality + RSA-2048 estimates) | x, y, z | sliders, hover cited bars |
+| 2 | Context | The qubit, with the four BB84 states ringed | θ, φ | drag the tip, sliders, presets, keyboard orbit |
+| 3 | Context | Expected vs observed measurement, run to run spread | basis, shots S | measure ×1, play runs, basis toggle |
+| 4 | Mechanism | Gates and the no cloning copy machine | gate circuit, input state | build and play a circuit, try copy ×200 |
+| 5 | Mechanism | BB84 step by step (6 steps) | 16 photons, seed | next step, play all, click a row for the companion sphere |
+| 6 | Mechanism | Eve or noise: errors tagged by cause | f, p | sliders, mark filter, pause stream |
+| 7 | Mechanism | The real channel: distance, loss, dark counts | L, α, Y₀ | sliders, model vs published experiments |
+| 8 | Evidence | One run is not the answer (ensemble, pooled QBER, 95% interval) | N, R | play runs, compare noise only, click a bar to select a run |
+| 9 | Evidence | Noise or spy? The decision test (binomial, threshold, ROC) | m, τ | sliders, play m, check by simulation |
+| 10 | Insight | From errors to a secret key, r = 1 − 2h(E) | E | slider, play, sync to View 6 or the selected run |
 
-The views share model parameters: the qubit (θ, φ) links Views 1–3, the BB84 run (seed, N) links Views 4–5, and Eve's interception rate f links Views 5–7.
+Coordination: one shared state store (`js/core.js`). The qubit links Views 2 to 4; f and p from View 6 drive Views 8 to 10; the run selected in View 8 feeds Views 9 and 10.
 
 ## How to launch
 
-The visualization is a static website with no build step and no install.
-
-**Option A: open the live site.** See the link in the report.
-
-**Option B: run it locally** (any computer with Python 3):
+Static site, no build step.
 
 ```bash
-cd catching-a-quantum-spy
-python3 -m http.server 8000
-# then open http://localhost:8000 in Chrome, Edge, Firefox or Safari
+python3 -m http.server 8000    # run inside this folder, then open http://localhost:8000
 ```
 
-You can also just double click `index.html`. Everything works offline except the IBM Plex web fonts, which fall back to system fonts.
+Render (current deployment): a Static Site whose publish directory is this folder (`MIDTERM` in the repo). Every push to `main` redeploys automatically.
 
-**Option C: deploy on Vercel.** Push this folder to GitHub, import the repo in Vercel, choose "Other" as the framework, leave the build command empty, and set the output directory to the folder that contains `index.html`.
+## Files
 
-## Reproduce the data and checks
+```
+index.html            the story (10 views + model appendix)
+css/style.css         base theme from Project 1;  css/part2.css  Project 2 additions
+js/model.js           BB84 simulation (8 seeded draws per qubit), channel, statistics
+js/core.js            shared state, glossary, explanation validator, nav
+js/bloch.js           Canvas 2D Bloch sphere
+js/views-*.js         Views 1-4 (context), 5-7 (mechanism), 8-10 + checks (evidence)
+data/observed.js|json cited published values
+sim/                  Python reference (bb84_sim.py), SQLite aggregation, verify.py
+tests/                cross_check.mjs (JS vs Python, exact), smoke.py (Playwright + screenshots)
+midterm/              Project 1, unchanged
+```
 
-Requires Python 3.9+ (standard library only) and, for the cross check, Node 18+.
+## Verification
 
 ```bash
-python3 sim/bb84_sim.py     # writes sim/output/qubit_events_sweep.csv (220,000 rows) and a sample run
-python3 sim/aggregate.py    # loads the CSV into SQLite, runs sim/aggregate.sql -> sim/output/qber_by_scenario.csv
-python3 sim/verify.py       # numerical and boundary-case checks -> sim/output/verification.txt
-node tests/cross_check.mjs  # confirms the browser model gives identical counts to Python
+python3 sim/verify.py          # C1-C6, B1-B6 in Python
+node tests/cross_check.mjs     # C7: browser model matches Python exactly
+python3 tests/smoke.py         # browser: no errors, 13/13 checks, screenshots
 ```
 
-The same checks also run inside the page: scroll to **Model, data, and verification** and press **Run all checks**.
-
-## Project structure
-
-```
-index.html              the story (7 views + model appendix)
-css/style.css           design
-js/model.js             the scientific model (shared by browser and Node)
-js/bloch.js             dependency-free 3D Bloch sphere renderer (Canvas 2D)
-js/app.js               views, interactions, shared state
-vendor/d3.min.js        D3 v7.9.0 (ISC license)
-sim/bb84_sim.py         Python reference simulator (same RNG and draw order as model.js)
-sim/aggregate.sql/.py   SQLite aggregation: pooled QBER with 95% intervals
-sim/verify.py           numerical + boundary checks
-sim/output/             generated CSVs and verification log
-tests/cross_check.mjs   JS vs Python identical-count check
-tests/smoke.py          browser test that also captures the report screenshots (Playwright)
-screenshots/            labeled screenshots of every view
-```
-
-## Model summary
-
-* Qubit: |ψ⟩ = cos(θ/2)|0⟩ + e^{iφ} sin(θ/2)|1⟩, Bloch vector r = (sinθ cosφ, sinθ sinφ, cosθ), P(0) = cos²(θ/2).
-* Gates H, X, Z are 180° rotations of r about (x+z)/√2, x, and z.
-* BB84: per qubit, 8 seeded draws (Alice bit, Alice basis, Eve on?, Eve basis, Eve coin, Bob basis, Bob coin, noise flip).
-* QBER = e + p − 2ep with e = f/4. Detection after m check bits (p = 0): 1 − (1 − f/4)^m.
-* Assumptions: ideal single photons, no loss, intercept-and-resend attacker only, independent bit-flip noise, authenticated classical channel.
+The same checks run in the browser under "Model, data, and verification".
 
 ## References
 
-* C. H. Bennett and G. Brassard, "Quantum cryptography: Public key distribution and coin tossing," 1984. Reprint: https://doi.org/10.1016/j.tcs.2014.05.025
-* P. W. Shor and J. Preskill, "Simple proof of security of the BB84 quantum key distribution protocol," Phys. Rev. Lett. 85, 441, 2000.
-* M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge, 2010.
-* NIST FIPS 203, 2024. https://doi.org/10.6028/NIST.FIPS.203
-* IBM Quantum Learning. https://learning.quantum.ibm.com
+Bennett and Brassard (1984); Shor and Preskill (2000); Ma, Qi, Zhao and Lo (2005); Boaron et al. (2018); Wang et al. (2022); Li et al. (2023); Gidney and Ekerå (2021); Gidney (2025); Mosca (2018); Wilson (1927); NIST FIPS 203 (2024).
 
-AI assistance (Claude, Anthropic) was used to draft code and text. The author verified the model with the checks above.
+AI assistance (Claude, Anthropic) was used for drafting code and text; the author verified the model with the checks above.

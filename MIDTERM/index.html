@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Catching a Quantum Spy</title>
-<meta name="description" content="An interactive scientific story about qubits, the Bloch sphere, and BB84 quantum key distribution. CPS 5745 midterm project by David Arosemena.">
+<title>Catching a Quantum Spy, Part 2</title>
+<meta name="description" content="Noise or eavesdropper? An uncertainty aware interactive story of BB84 quantum key distribution. CPS 5745 final project by David Arosemena.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/part2.css">
 </head>
 <body>
 
@@ -16,442 +17,443 @@
 <header class="hero" id="top">
   <div class="hero-inner">
     <div class="hero-text">
-      <div class="eyebrow">CPS 5745 · Dynamic Scientific Story · David Arosemena</div>
-      <h1>Can a spy read a quantum message <span class="hl">without getting caught?</span></h1>
-      <p class="lede">Today's internet encryption could fall to a large quantum computer. Quantum key distribution flips the script: it uses the physics of a single qubit so that anyone who listens in leaves fingerprints. In seven interactive views you'll build a qubit, measure it, send a secret key with the BB84 protocol, and then try to catch a spy named Eve.</p>
+      <div class="eyebrow">CPS 5745 · Final Project · David Arosemena</div>
+      <h1>Noise or eavesdropper? <span class="hl">Catching a quantum spy, with confidence.</span></h1>
+      <p class="lede">Quantum key distribution is often summed up as “any spy gets caught.” Real channels are noisy, though, so when Alice and Bob see errors in their key, how can they tell a spy from ordinary noise, and how sure can they be? Ten connected views take you from a single qubit to a statistical decision.</p>
       <div class="hero-actions">
         <a class="btn primary" href="#v1">Start the story ↓</a>
-        <a class="btn ghost" href="#model">Model &amp; data</a>
+        <a class="btn ghost" href="#model">Model, data &amp; checks</a>
+        <a class="btn ghost" href="midterm/">Project 1 (midterm)</a>
       </div>
-      <div class="sim-badge" role="note"><span class="dot"></span>SIMULATION · idealized model of single qubits and BB84, not measured from real hardware</div>
+      <div class="badges">
+        <div class="sim-badge" role="note"><span class="dot"></span>SIMULATION · idealized single qubits and BB84</div>
+        <div class="obs-badge" role="note"><span class="dot"></span>PUBLISHED DATA · cited, shown with solid marks</div>
+      </div>
     </div>
     <div class="hero-visual"><div class="canvas-wrap"><canvas id="heroSphere" aria-label="Rotating Bloch sphere"></canvas></div></div>
   </div>
   <div class="cast">
     <div class="who alice"><b>Alice</b><span>sends the key</span></div>
     <div class="who bob"><b>Bob</b><span>receives the key</span></div>
-    <div class="who eve"><b>Eve</b><span>wants to listen in</span></div>
+    <div class="who eve"><b>Eve</b><span>tries to listen in</span></div>
+    <div class="who noise"><b>Noise</b><span>flips bits by accident</span></div>
   </div>
 </header>
 
 <!-- ================= NAV ================= -->
 <nav class="steps" aria-label="Story views">
   <div class="steps-inner">
-    <span class="act">Beginning</span>
-    <a href="#v1" data-v="v1"><i>1</i>Qubit</a>
-    <a href="#v2" data-v="v2"><i>2</i>Measure</a>
-    <span class="act">Middle</span>
-    <a href="#v3" data-v="v3"><i>3</i>Gates</a>
-    <a href="#v4" data-v="v4"><i>4</i>BB84</a>
-    <a href="#v5" data-v="v5"><i>5</i>Eve</a>
-    <span class="act">Ending</span>
-    <a href="#v6" data-v="v6"><i>6</i>Evidence</a>
-    <a href="#v7" data-v="v7"><i>7</i>Certainty</a>
+    <span class="act">Context</span>
+    <a href="#v1" data-v="v1"><i>1</i>Threat</a>
+    <a href="#v2" data-v="v2"><i>2</i>Qubit</a>
+    <a href="#v3" data-v="v3"><i>3</i>Measure</a>
+    <span class="act">Mechanism</span>
+    <a href="#v4" data-v="v4"><i>4</i>Gates</a>
+    <a href="#v5" data-v="v5"><i>5</i>BB84</a>
+    <a href="#v6" data-v="v6"><i>6</i>Eve/noise</a>
+    <a href="#v7" data-v="v7"><i>7</i>Channel</a>
+    <span class="act">Evidence</span>
+    <a href="#v8" data-v="v8"><i>8</i>Runs</a>
+    <a href="#v9" data-v="v9"><i>9</i>Decision</a>
+    <a href="#v10" data-v="v10"><i>10</i>Key</a>
     <a href="#model" data-v="model" class="aux">Model</a>
+    <button class="navbtn" id="glossBtn" aria-haspopup="dialog" aria-controls="glossary">Glossary</button>
+    <button class="navbtn" id="motionBtn" aria-pressed="false">Motion: on</button>
   </div>
   <div class="progress"><span id="progressBar"></span></div>
 </nav>
+
+<aside class="glossary" id="glossary" role="dialog" aria-modal="false" aria-labelledby="glossTitle" hidden>
+  <div class="gloss-head"><h3 id="glossTitle">Glossary</h3><button class="btn small" id="glossClose" aria-label="Close glossary">Close ✕</button></div>
+  <dl id="glossList"></dl>
+</aside>
+<div class="term-pop" id="termPop" role="tooltip"></div>
 
 <main>
 
 <!-- ================= VIEW 1 ================= -->
 <section class="view" id="v1">
-  <div class="view-head">
-    <div class="num">01</div>
-    <div>
-      <div class="tag beginning">Beginning · Question &amp; context</div>
-      <h2>A qubit is a point on a sphere</h2>
-      <p class="q">What is a qubit, and how is it different from a classical bit that can only be 0 or 1?</p>
-    </div>
-  </div>
-  <div class="view-body">
+  <div class="view-head"><div class="num">01</div><div>
+    <div class="tag beginning">Context · Why it matters</div>
+    <h2>Why it matters now</h2>
+    <p class="q">Why should a security person worry about quantum attacks today, not someday?</p></div></div>
+  <div class="view-body wide">
     <div class="story">
-      <p>A classical bit lives at one of two places: the north pole <b>|0⟩</b> or the south pole <b>|1⟩</b>. A qubit can point <em>anywhere</em> on the surface of this sphere, the <b>Bloch sphere</b>.</p>
-      <p>Two angles describe it. <b class="c-pred">θ</b> (theta) is the tilt away from |0⟩, and <b class="c-teal">φ</b> (phi) is the turn around the equator:</p>
-      <div class="eq">|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩</div>
-      <div class="notice"><b>Try this:</b> drag the white dot on the arrow, or use the sliders. Drag empty space to orbit the sphere (double click to reset the camera). Snap to the named states and notice that |+⟩ and |−⟩ sit on the equator, exactly halfway between 0 and 1.</div>
-      <p class="small muted">Why 3D: the set of all qubit states really is a sphere. A flat chart would hide φ, which matters later for gates.</p>
+      <p>Shor's algorithm on a large quantum computer would break RSA. Attackers can <b>record encrypted traffic today and decrypt it later</b>, so the real deadline is earlier than the day such a computer exists.</p>
+      <div class="eq">Mosca's rule: if x + y &gt; z, data is exposed</div>
+      <ul class="tight small">
+        <li><b class="c-alice">x</b>: years your data must stay secret</li>
+        <li><b class="c-noise">y</b>: years it takes to switch to new encryption</li>
+        <li><b class="c-eve">z</b>: years until a quantum computer can break RSA (an assumption you set)</li>
+      </ul>
+      <div class="notice"><b>Try this:</b> keep x at 10 years and slide z down. When the bars overlap, the red band shows the years your recorded data is readable.</div>
+      <div class="explain" id="v1explain" aria-live="polite"></div>
     </div>
     <div class="stage">
-      <div class="canvas-wrap tall"><canvas id="s1" aria-label="Interactive Bloch sphere"></canvas>
-        <div class="overlay-tl">drag the dot · drag to orbit</div>
+      <div class="split">
+        <div class="chart" id="v1mosca"></div>
+        <div class="chart" id="v1threat"></div>
       </div>
       <div class="controls">
-        <label class="slider"><span>θ tilt <output id="v1thetaOut"></output></span>
-          <input type="range" id="v1theta" min="0" max="3.14159" step="0.001" value="0.7854" aria-label="theta in radians"></label>
-        <label class="slider"><span>φ turn <output id="v1phiOut"></output></span>
-          <input type="range" id="v1phi" min="0" max="6.28318" step="0.001" value="0" aria-label="phi in radians"></label>
-        <div class="chips" id="v1presets" role="group" aria-label="Named states">
-          <button data-s="0">|0⟩</button><button data-s="1">|1⟩</button><button data-s="+">|+⟩</button>
-          <button data-s="-">|−⟩</button><button data-s="+i">|+i⟩</button><button data-s="-i">|−i⟩</button>
-        </div>
-        <div class="row-btns"><button class="btn small" id="v1reset">↺ Reset</button></div>
+        <label class="slider short"><span><span class="c-alice">x</span> keep secret <output id="v1xOut"></output></span><input type="range" id="v1x" min="0" max="30" step="1" value="10"></label>
+        <label class="slider short"><span><span class="c-noise">y</span> migration <output id="v1yOut"></output></span><input type="range" id="v1y" min="0" max="20" step="1" value="5"></label>
+        <label class="slider short"><span><span class="c-eve">z</span> threat arrives <output id="v1zOut"></output></span><input type="range" id="v1z" min="1" max="30" step="1" value="12"></label>
+        <button class="btn small" id="v1reset">↺ Reset</button>
       </div>
-      <div class="readout grid3" id="v1read"></div>
     </div>
   </div>
-  <div class="view-foot">Simulation · exact formulas, no randomness in this view</div>
+  <div class="view-foot">Published data · RSA-2048 estimates from Gidney and Ekerå (2021) and Gidney (2025) · x, y, z are your assumptions, not data</div>
 </section>
 
 <!-- ================= VIEW 2 ================= -->
 <section class="view" id="v2">
-  <div class="view-head">
-    <div class="num">02</div>
-    <div>
-      <div class="tag beginning">Beginning · Question &amp; context</div>
-      <h2>Measuring turns an arrow into odds</h2>
-      <p class="q">If a qubit can point “in between,” what do we actually see when we measure it?</p>
-    </div>
-  </div>
+  <div class="view-head"><div class="num">02</div><div>
+    <div class="tag beginning">Context · Qubit</div>
+    <h2>A qubit is a point on a sphere</h2>
+    <p class="q">What is a qubit, and which four states does BB84 use?</p></div></div>
   <div class="view-body">
     <div class="story">
-      <p>Measuring always gives a plain 0 or 1, and the qubit <b>collapses</b> to that pole. The arrow only sets the <em>odds</em>:</p>
-      <div class="eq">P(0) = cos²(θ/2) &nbsp;&nbsp; P(1) = sin²(θ/2)</div>
-      <p>One measurement tells you almost nothing. Only after many fresh copies do the bars settle onto the dashed predictions.</p>
-      <div class="notice"><b>Key idea for later:</b> switch the measurement basis to <b>X</b>. A qubit on a pole (|0⟩) now gives a coin flip, 50/50. Measuring in the “wrong” direction scrambles the answer. BB84 is built on this.</div>
-      <p class="small muted">This view uses the same qubit you set in View 1.</p>
+      <p>A classical bit is the north pole <b>|0⟩</b> or the south pole <b>|1⟩</b>. A <button class="term" data-term="qubit">qubit</button> can point anywhere on this sphere. <b class="c-pred">θ</b> is the tilt from |0⟩ and <b class="c-teal">φ</b> is the turn around the equator.</p>
+      <div class="eq">|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩</div>
+      <div class="concept"><b>Concept · Qubit</b> A two level quantum state. It reads as 0 or 1 only when measured, and the arrow sets the odds.</div>
+      <div class="notice"><b>Try this:</b> snap to each <span class="ring">ringed</span> state. Those four are the only states Alice sends in BB84. When you land on one, the ribbon shows where it is used later.</div>
+      <div class="ribbon" id="v2ribbon" aria-live="polite">Pick a ringed state to see where BB84 uses it.</div>
     </div>
     <div class="stage">
-      <div class="split">
-        <div class="canvas-wrap mid"><canvas id="s2" aria-label="Qubit being measured"></canvas>
-          <div class="overlay-tl" id="v2flash">ready</div></div>
-        <div class="chart" id="v2chart"></div>
-      </div>
-      <div class="chart thin" id="v2conv"></div>
+      <div class="canvas-wrap tall"><canvas id="s2" tabindex="0" aria-label="Interactive Bloch sphere. Arrow keys rotate the view."></canvas>
+        <div class="overlay-tl">drag the dot · drag to orbit · arrow keys rotate</div></div>
       <div class="controls">
-        <label class="slider"><span>θ tilt <output id="v2thetaOut"></output></span>
-          <input type="range" id="v2theta" min="0" max="3.14159" step="0.001" aria-label="theta in radians"></label>
-        <div class="seg" id="v2basis" role="group" aria-label="Measurement basis">
-          <button data-b="Z" class="on">Z basis (0 / 1)</button><button data-b="X">X basis (+ / −)</button>
+        <label class="slider"><span>θ tilt <output id="v2thetaOut"></output></span><input type="range" id="v2theta" min="0" max="3.14159" step="0.001" value="0.7854"></label>
+        <label class="slider"><span>φ turn <output id="v2phiOut"></output></span><input type="range" id="v2phi" min="0" max="6.28318" step="0.001" value="0"></label>
+        <div class="chips" id="v2presets" role="group" aria-label="Named states">
+          <button data-s="0" class="bb">|0⟩</button><button data-s="1" class="bb">|1⟩</button><button data-s="+" class="bb">|+⟩</button>
+          <button data-s="-" class="bb">|−⟩</button><button data-s="+i">|+i⟩</button><button data-s="-i">|−i⟩</button>
         </div>
-        <div class="row-btns">
-          <button class="btn primary small" id="v2m1">Measure ×1</button>
-          <button class="btn small" id="v2m100">×100</button>
-          <button class="btn small" id="v2m1000">×1000</button>
-          <button class="btn small" id="v2reset">↺ Reset</button>
-        </div>
+        <button class="btn small" id="v2reset">↺ Reset</button>
       </div>
       <div class="readout grid3" id="v2read"></div>
     </div>
   </div>
-  <div class="view-foot">Simulation · each shot draws from the predicted probability with a seeded random generator</div>
+  <div class="view-foot">Simulation · exact formulas, no randomness · this qubit is shared with Views 3 and 4</div>
 </section>
 
 <!-- ================= VIEW 3 ================= -->
 <section class="view" id="v3">
-  <div class="view-head">
-    <div class="num">03</div>
-    <div>
-      <div class="tag middle">Middle · Mechanism</div>
-      <h2>Gates rotate the qubit, and the basis matters</h2>
-      <p class="q">How do we prepare qubits in two different directions, and why does reading in the wrong one scramble the answer?</p>
-    </div>
-  </div>
+  <div class="view-head"><div class="num">03</div><div>
+    <div class="tag beginning">Context · Measurement</div>
+    <h2>Measuring turns an arrow into odds</h2>
+    <p class="q">What does theory expect, and what does one finite experiment actually show?</p></div></div>
   <div class="view-body">
     <div class="story">
-      <p>A quantum gate is a rotation of the arrow. Each gate here is a half turn (180°) around the <span class="c-pred">dashed axis</span>:</p>
-      <ul class="tight">
-        <li><b>H</b> (Hadamard): axis halfway between x and z. Swaps |0⟩ ↔ |+⟩ and |1⟩ ↔ |−⟩.</li>
-        <li><b>X</b> (bit flip): axis x. Swaps |0⟩ ↔ |1⟩.</li>
-        <li><b>Z</b> (phase flip): axis z. Swaps |+⟩ ↔ |−⟩.</li>
-      </ul>
-      <div class="notice"><b>Try this:</b> run H on |0⟩. You get |+⟩, which reads <b>100% certain in X</b> but a <b>50/50 coin flip in Z</b>. Alice will use exactly these two “directions” (bases) to hide her key.</div>
+      <p>Measuring gives a plain 0 or 1 and the qubit <b>collapses</b>. The arrow only sets the odds. Expected values (theory) and observed values (simulated shots) are kept in <b>separate panels</b>.</p>
+      <div class="eq">P(0) = cos²(θ/2)</div>
+      <div class="concept"><b>Concept · Measurement basis</b> The direction you measure in. In the Z basis you read 0 or 1; in the X basis you read + or −. Measure in the wrong one and you get a coin flip.</div>
+      <div class="notice"><b>Try this:</b> press <b>Play runs</b>. Each dot is a whole run of S shots. The dots scatter around the expected line, and the scatter shrinks when you raise S.</div>
     </div>
     <div class="stage">
-      <div class="canvas-wrap tall"><canvas id="s3" aria-label="Bloch sphere with gate rotations"></canvas>
-        <div class="overlay-tl" id="v3status">ready</div></div>
-      <div class="controls">
-        <div class="seg" id="v3start" role="group" aria-label="Starting state">
-          <button data-s="0" class="on">start |0⟩</button><button data-s="1">start |1⟩</button><button data-s="v1">your View 1 qubit</button>
-        </div>
-        <div class="circuit">
-          <span class="wire-label" id="v3wire">|0⟩</span>
-          <div class="wire" id="v3circuit" aria-label="Circuit"></div>
-          <span class="muted small">→ measure</span>
-        </div>
-        <div class="row-btns">
-          <span class="muted small">Add gate:</span>
-          <button class="gate" data-g="H" title="Hadamard">H</button>
-          <button class="gate" data-g="X" title="Bit flip">X</button>
-          <button class="gate" data-g="Z" title="Phase flip">Z</button>
-          <span class="sep"></span>
-          <button class="btn primary small" id="v3play">▶ Play</button>
-          <button class="btn small" id="v3step">Step ⏭</button>
-          <button class="btn small" id="v3reset">↺ Reset</button>
-        </div>
+      <div class="split three">
+        <div class="canvas-wrap mid"><canvas id="s3" aria-label="Qubit being measured"></canvas><div class="overlay-tl" id="v3flash">ready</div></div>
+        <div class="chart" id="v3exp"></div>
+        <div class="chart" id="v3obs"></div>
       </div>
-      <div class="readout grid2" id="v3read"></div>
+      <div class="chart" id="v3strip"></div>
+      <div class="controls">
+        <div class="seg" id="v3basis" role="group" aria-label="Measurement basis"><button data-b="Z" class="on">Z basis (0/1)</button><button data-b="X">X basis (+/−)</button></div>
+        <label class="slider short"><span>shots per run S <output id="v3sOut"></output></span><input type="range" id="v3s" min="10" max="1000" step="10" value="100"></label>
+        <button class="btn primary small" id="v3m1">Measure ×1</button>
+        <button class="btn small" id="v3play">▶ Play runs</button>
+        <button class="btn small" id="v3reset">↺ Reset</button>
+      </div>
     </div>
   </div>
-  <div class="view-foot">Simulation · gates applied as exact rotations (Rodrigues formula); animation shows the path</div>
+  <div class="view-foot">Simulation · seeded shots · same qubit as View 2</div>
 </section>
 
 <!-- ================= VIEW 4 ================= -->
 <section class="view" id="v4">
-  <div class="view-head">
-    <div class="num">04</div>
-    <div>
-      <div class="tag middle">Middle · Mechanism</div>
-      <h2>The BB84 key exchange</h2>
-      <p class="q">How can two people build a shared secret key out of random qubit measurements?</p>
-    </div>
-  </div>
-  <div class="view-body wide">
+  <div class="view-head"><div class="num">04</div><div>
+    <div class="tag middle">Mechanism · Gates and no cloning</div>
+    <h2>Bases, gates, and why Eve cannot copy</h2>
+    <p class="q">Why can't Eve simply copy each qubit and read it later?</p></div></div>
+  <div class="view-body">
     <div class="story">
-      <ol class="tight">
-        <li><b class="c-alice">Alice</b> picks a random bit and a random basis (<b>Z</b> or <b>X</b>) and sends that qubit.</li>
-        <li><b class="c-bob">Bob</b> picks his own random basis and measures.</li>
-        <li>They publicly compare <em>bases only</em>, never bits. Where the bases match, Bob's bit must equal Alice's. They keep those (the <b>sifted key</b>) and discard the rest.</li>
-      </ol>
-      <div class="notice"><b>What to notice:</b> about half the qubits are discarded, and with nobody listening, the kept bits match <b>perfectly</b>: 0 errors. That is our baseline.</div>
-      <div class="detail" id="v4detail"><div class="muted small">Click any row to inspect that qubit.</div></div>
+      <p>A <button class="term" data-term="gate">gate</button> is a half turn of the arrow around the <span class="c-pred">dashed axis</span>. <b>H</b> swaps |0⟩ ↔ |+⟩, <b>X</b> swaps |0⟩ ↔ |1⟩, <b>Z</b> swaps |+⟩ ↔ |−⟩.</p>
+      <div class="concept"><b>Concept · No cloning</b> No machine can copy an unknown qubit. A copier built for the Z basis works for |0⟩ and |1⟩ but fails half the time on |+⟩ and |−⟩.</div>
+      <div class="notice"><b>Try this:</b> press <b>Try copy</b> for |0⟩, then for |+⟩. Eve does not know which basis Alice used, so copying is not an option. She has to measure.</div>
+      <div class="chart" id="v4copy"></div>
+      <div class="controls compact">
+        <div class="seg" id="v4input" role="group" aria-label="Copy input"><button data-i="0" class="on">|0⟩</button><button data-i="1">|1⟩</button><button data-i="+">|+⟩</button><button data-i="-">|−⟩</button></div>
+        <button class="btn primary small" id="v4copyBtn">Try copy ×200</button>
+      </div>
     </div>
     <div class="stage">
-      <div class="lane" id="v4lane"></div>
-      <div class="controls compact">
+      <div class="canvas-wrap tall"><canvas id="s4" tabindex="0" aria-label="Bloch sphere with gate rotations"></canvas><div class="overlay-tl" id="v4status">ready</div></div>
+      <div class="controls">
+        <div class="seg" id="v4start" role="group" aria-label="Starting state"><button data-s="0" class="on">start |0⟩</button><button data-s="1">start |1⟩</button><button data-s="v2">View 2 qubit</button></div>
+        <div class="circuit"><span class="wire-label" id="v4wire">|0⟩</span><div class="wire" id="v4circuit" aria-label="Circuit"></div></div>
         <div class="row-btns">
-          <button class="btn primary small" id="v4play">▶ Play</button>
-          <button class="btn small" id="v4step">Step ⏭</button>
-          <button class="btn small" id="v4finish">Finish ⏩</button>
-          <button class="btn small" id="v4reset">↺ Reset</button>
-          <button class="btn small" id="v4seed">🎲 New qubits</button>
+          <span class="muted small">Add gate:</span>
+          <button class="gate" data-g="H" title="Hadamard">H</button><button class="gate" data-g="X" title="Bit flip">X</button><button class="gate" data-g="Z" title="Phase flip">Z</button>
+          <span class="sep"></span>
+          <button class="btn primary small" id="v4play">▶ Play</button><button class="btn small" id="v4step">Step ⏭</button><button class="btn small" id="v4reset">↺ Reset</button>
         </div>
-        <label class="slider short"><span>Qubits N <output id="v4nOut"></output></span>
-          <input type="range" id="v4n" min="8" max="48" step="1" value="24"></label>
-        <label class="slider short"><span>Speed <output id="v4spOut"></output></span>
-          <input type="range" id="v4speed" min="0.5" max="4" step="0.5" value="1.5"></label>
       </div>
-      <div class="keybar" id="v4key"></div>
-      <div class="table-wrap" id="v4tableWrap"><table class="qtable" id="v4table"></table></div>
+      <div class="readout grid2" id="v4read"></div>
     </div>
   </div>
-  <div class="view-foot">Simulation · seed <span class="seedOut"></span> · same seed as View 5, so Alice's choices are identical in both views</div>
+  <div class="view-foot">Simulation · gates are exact rotations · copy attempts are seeded draws from the copier's success probability</div>
 </section>
 
 <!-- ================= VIEW 5 ================= -->
 <section class="view" id="v5">
-  <div class="view-head">
-    <div class="num">05</div>
-    <div>
-      <div class="tag middle">Middle · Exploration</div>
-      <h2>Enter Eve: intercept and resend</h2>
-      <p class="q">What physically happens when Eve measures a qubit in transit, and why can't she just copy it?</p>
-    </div>
-  </div>
+  <div class="view-head"><div class="num">05</div><div>
+    <div class="tag middle">Mechanism · Protocol</div>
+    <h2>BB84 step by step</h2>
+    <p class="q">How do Alice and Bob build a shared secret key out of random choices?</p></div></div>
   <div class="view-body wide">
     <div class="story">
-      <p><b class="c-eve">Eve</b> cannot copy an unknown qubit (the <b>no cloning theorem</b>). Her only option is to measure it in a guessed basis and send Bob a fresh qubit matching what she saw.</p>
-      <p>Half the time she guesses the wrong basis. Her measurement is then a coin flip, she resends the wrong state, and Bob's bit is wrong half of <em>those</em> times, even when Bob and Alice agree on the basis.</p>
-      <div class="notice"><b>Try this:</b> set the filter to <b>Errors only</b>. Every red row is a sifted bit where Eve guessed the wrong basis. Click a row to see Alice's state next to the one Eve resent.</div>
+      <div class="concept"><b>Concept · BB84</b> A 1984 protocol: Alice sends random bits in random bases, Bob measures in random bases, and they keep only the bits where their bases matched.</div>
+      <ol class="stepper" id="v5steps">
+        <li data-k="1"><b>Prepare</b> Alice picks a random bit and basis.</li>
+        <li data-k="2"><b>Send</b> One photon per bit crosses the channel.</li>
+        <li data-k="3"><b>Measure</b> Bob picks his own random basis.</li>
+        <li data-k="4"><b>Compare bases</b> In public, bases only, never bits.</li>
+        <li data-k="5"><b>Sift</b> Keep bits where the bases matched.</li>
+        <li data-k="6"><b>Check</b> Reveal a few kept bits to estimate errors.</li>
+      </ol>
       <div class="detail" id="v5detail">
-        <div class="mini-pair">
-          <div><div class="canvas-wrap mini"><canvas id="s5a" aria-label="Alice's state"></canvas></div><div class="cap c-alice">Alice sent</div></div>
-          <div><div class="canvas-wrap mini"><canvas id="s5b" aria-label="State Eve resent"></canvas></div><div class="cap c-eve">Bob received</div></div>
-        </div>
-        <div class="small" id="v5detailText"></div>
+        <div class="mini-pair one"><div><div class="canvas-wrap mini"><canvas id="s5" aria-label="Selected photon's state"></canvas></div><div class="cap">companion sphere · selected photon</div></div></div>
+        <div class="small" id="v5detailText">Click a row to see that photon on the sphere.</div>
       </div>
     </div>
     <div class="stage">
       <div class="lane" id="v5lane"></div>
       <div class="controls compact">
-        <div class="row-btns">
-          <button class="btn primary small" id="v5play">▶ Replay</button>
-          <button class="btn small" id="v5step">Step ⏭</button>
-          <button class="btn small" id="v5finish">Finish ⏩</button>
-          <button class="btn small" id="v5reset">↺ Reset</button>
-        </div>
-        <label class="slider short eve"><span>Eve intercepts f <output id="v5fOut"></output></span>
-          <input type="range" id="v5f" min="0" max="100" step="5" value="50"></label>
-        <label class="field"><span>Show rows</span>
-          <select id="v5filter">
-            <option value="all">All qubits</option>
-            <option value="sifted">Sifted only (same basis)</option>
-            <option value="eve">Eve intercepted</option>
-            <option value="evewrong">Eve chose the wrong basis</option>
-            <option value="errors">Errors only</option>
-          </select></label>
+        <button class="btn primary small" id="v5next">Next step ⏭</button>
+        <button class="btn small" id="v5play">▶ Play all</button>
+        <button class="btn small" id="v5reset">↺ Reset</button>
+        <button class="btn small" id="v5seed">🎲 New photons</button>
+        <span class="muted small" id="v5stage">step 0 of 6</span>
       </div>
       <div class="keybar" id="v5key"></div>
       <div class="table-wrap" id="v5tableWrap"><table class="qtable" id="v5table"></table></div>
     </div>
   </div>
-  <div class="view-foot">Simulation · seed <span class="seedOut"></span> · N follows View 4 · changing f keeps Alice's and Bob's choices fixed so you see only Eve's effect</div>
+  <div class="view-foot">Simulation · 16 photons, no Eve, no noise · this baseline is what View 6 disturbs</div>
 </section>
 
 <!-- ================= VIEW 6 ================= -->
 <section class="view" id="v6">
-  <div class="view-head">
-    <div class="num">06</div>
-    <div>
-      <div class="tag ending">Ending · Evidence</div>
-      <h2>The error rate reveals the spy</h2>
-      <p class="q">Across many runs, how does the quantum bit error rate (QBER) grow with Eve's interception, and can honest noise be confused with a spy?</p>
-    </div>
-  </div>
+  <div class="view-head"><div class="num">06</div><div>
+    <div class="tag middle">Mechanism · Two sources of error</div>
+    <h2>Eve or noise?</h2>
+    <p class="q">How much of the error rate comes from Eve, and how much from ordinary noise?</p></div></div>
   <div class="view-body wide">
     <div class="story">
-      <div class="poll" id="poll">
-        <div class="poll-q"><b>Class question:</b> if Eve intercepts <b>half</b> of the qubits, what error rate will Alice and Bob see in their sifted key?</div>
-        <div class="poll-opts">
-          <button data-a="50">50%</button><button data-a="25">25%</button><button data-a="12.5">12.5%</button><button data-a="6.25">6.25%</button>
-        </div>
-        <div class="poll-out small" id="pollOut"></div>
-      </div>
-      <p>Each dot pools many simulated runs (total errors ÷ total sifted bits) with a <b>95% error bar</b>. Lines are the theory:</p>
+      <p><b class="c-eve">Eve</b> measures in a guessed basis and resends. A wrong guess flips Bob's bit half the time, so she adds <b>f/4</b> errors. <b class="c-noise">Noise</b> flips bits at rate <b>p</b> no matter who is listening.</p>
       <div class="eq">QBER = e + p − 2ep, &nbsp; e = f/4</div>
-      <div class="notice"><b>What to notice:</b> errors rise in a straight line with f, up to about 25%. Now raise the channel noise p: the whole curve lifts. Alice and Bob can't tell a noise error from a spy error, so <b>noise gives Eve cover</b> and eats into the safety margin below the red threshold.</div>
-      <div class="readout" id="v6hide"></div>
+      <div class="notice"><b>Try this:</b> set noise to 0 and Eve to 0. Then raise only the noise. The total climbs exactly as if a spy were present. Alice and Bob see only the total, never the colors.</div>
+      <div class="explain" id="v6explain" aria-live="polite"></div>
     </div>
     <div class="stage">
-      <div class="chart" id="v6chart"></div>
+      <div class="lane" id="v6laneWrap"><canvas id="v6lane" aria-label="Photon stream with Eve and noise"></canvas></div>
+      <div class="legend small"><span><i class="lg photon"></i>photon</span><span><i class="lg ering"></i>Eve intercepts (ring)</span><span><i class="lg nx"></i>noise flip (cross)</span><span class="muted">animation timing is illustrative; counts below come from the simulation</span></div>
+      <div class="chart" id="v6bars"></div>
       <div class="controls">
-        <label class="slider"><span>Channel noise p <output id="v6pOut"></output></span>
-          <input type="range" id="v6p" min="0" max="15" step="0.5" value="3"></label>
-        <label class="slider"><span>Qubits per run N <output id="v6nOut"></output></span>
-          <input type="range" id="v6n" min="0" max="5" step="1" value="3"></label>
-        <label class="slider"><span>Runs pooled per dot R <output id="v6rOut"></output></span>
-          <input type="range" id="v6r" min="1" max="20" step="1" value="3"></label>
-        <div class="chips toggles" id="v6toggles" role="group" aria-label="Scenarios">
-          <button data-k="clean" class="on"><i class="sw clean"></i>Clean channel (p = 0)</button>
-          <button data-k="noisy" class="on"><i class="sw noisy"></i>Noisy channel (p above)</button>
-          <button data-k="theory" class="on"><i class="sw theory"></i>Theory lines</button>
-        </div>
-        <div class="row-btns"><button class="btn small" id="v6rerun">🎲 Rerun with new seeds</button><button class="btn small" id="v6reset">↺ Reset</button></div>
+        <label class="slider short eve"><span>Eve intercepts f <output id="v6fOut"></output></span><input type="range" id="v6f" min="0" max="100" step="5" value="50"></label>
+        <label class="slider short noise"><span>noise p <output id="v6pOut"></output></span><input type="range" id="v6p" min="0" max="15" step="0.5" value="3"></label>
+        <div class="seg" id="v6filter" role="group" aria-label="Show error marks"><button data-k="all" class="on">all marks</button><button data-k="eve">Eve only</button><button data-k="noise">noise only</button></div>
+        <button class="btn small" id="v6pause">⏸ Pause</button>
+        <button class="btn small" id="v6reset">↺ Reset</button>
       </div>
     </div>
   </div>
-  <div class="view-foot">Simulation · pooled counts, never averaged percentages · dashed red line: ≈11% QBER security threshold for BB84 (Shor &amp; Preskill, 2000) · purple marker: your f from View 5</div>
+  <div class="view-foot">Simulation · 4,000 qubits per scenario, every error tagged by cause · f and p are shared with Views 8 to 10</div>
 </section>
 
 <!-- ================= VIEW 7 ================= -->
 <section class="view" id="v7">
-  <div class="view-head">
-    <div class="num">07</div>
-    <div>
-      <div class="tag ending">Ending · Insight &amp; limitations</div>
-      <h2>How many bits until we're sure?</h2>
-      <p class="q">How many sifted bits must Alice and Bob sacrifice to be confident Eve is there, and what does this model leave out?</p>
-    </div>
-  </div>
+  <div class="view-head"><div class="num">07</div><div>
+    <div class="tag middle">Mechanism · Real channel</div>
+    <h2>The real channel: distance, loss, dark counts</h2>
+    <p class="q">Where does noise come from in a real fiber, and how far can a key travel?</p></div></div>
   <div class="view-body wide">
     <div class="story">
-      <p>Alice and Bob reveal <b>m</b> random sifted bits and compare them. Each one catches Eve with probability f/4, so she survives all m checks with probability (1 − f/4)<sup>m</sup>:</p>
-      <div class="eq">P(detect) = 1 − (1 − f/4)<sup>m</sup></div>
-      <div class="big-answer" id="v7answer"></div>
+      <p>Fiber absorbs light, about <b>0.2 dB per km</b>. Detectors also click at random, called <button class="term" data-term="dark">dark counts</button>. As the real signal fades, dark clicks become a bigger share, so errors climb even with no spy.</p>
+      <div class="eq">η = η<sub>det</sub> · 10<sup>−αL/10</sup></div>
+      <div class="notice"><b>Try this:</b> drag the distance past 150 km and watch the error rate jump and the key rate fall to zero. Then raise dark counts and see the cutoff move closer.</div>
+      <div class="explain" id="v7explain" aria-live="polite"></div>
+      <div class="assume" id="v7assume">Assumes ideal single photons; real long distance systems use decoy states and other protocols.</div>
+    </div>
+    <div class="stage">
+      <div class="lane" id="v7laneWrap"><canvas id="v7lane" aria-label="Photons fading along a fiber"></canvas></div>
+      <div class="split">
+        <div class="chart" id="v7model"></div>
+        <div class="chart" id="v7obs"></div>
+      </div>
+      <div class="controls">
+        <label class="slider short"><span>distance L <output id="v7LOut"></output></span><input type="range" id="v7L" min="0" max="250" step="1" value="50"></label>
+        <label class="slider short"><span>attenuation α <output id="v7aOut"></output></span><input type="range" id="v7a" min="0.15" max="0.35" step="0.01" value="0.21"></label>
+        <label class="slider short"><span>dark counts Y<sub>0</sub> <output id="v7yOut"></output></span><input type="range" id="v7y" min="-7" max="-4" step="0.1" value="-5.77"></label>
+        <button class="btn small" id="v7reset">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+  <div class="view-foot">Simulation (dashed) with defaults from the GYS experiment parameters in Ma et al. (2005) · published experiments (solid squares) use different protocols and hardware</div>
+</section>
+
+<!-- ================= VIEW 8 ================= -->
+<section class="view" id="v8">
+  <div class="view-head"><div class="num">08</div><div>
+    <div class="tag ending">Evidence · Uncertainty</div>
+    <h2>One run is not the answer</h2>
+    <p class="q">How much does the error rate swing from run to run, and how confident can we be?</p></div></div>
+  <div class="view-body wide">
+    <div class="story">
+      <p>The same experiment, repeated, gives slightly different error rates. Each bar counts how many runs landed at each QBER. Above it is the <b>pooled estimate</b> (all errors ÷ all sifted bits) with its <b>95% interval</b>.</p>
+      <div class="notice"><b>Try this:</b> press <b>Play runs</b>, then lower the qubits per run to 100. The spread widens and single runs start crossing 11% by chance.</div>
+      <div class="explain" id="v8explain" aria-live="polite"></div>
+      <div class="assume">Assumes intercept and resend only, independent errors.</div>
+    </div>
+    <div class="stage">
+      <div class="chart" id="v8chart"></div>
+      <div class="controls">
+        <label class="slider short"><span>qubits per run N <output id="v8nOut"></output></span><input type="range" id="v8n" min="0" max="4" step="1" value="2"></label>
+        <label class="slider short"><span>runs R <output id="v8rOut"></output></span><input type="range" id="v8r" min="20" max="400" step="20" value="200"></label>
+        <label class="check"><input type="checkbox" id="v8cmp" checked> compare with noise only (f = 0)</label>
+        <button class="btn primary small" id="v8play">▶ Play runs</button>
+        <button class="btn small" id="v8reset">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+  <div class="view-foot">Simulation · Eve's f and noise p come from View 6 · click a bar to select a run for Views 9 and 10</div>
+</section>
+
+<!-- ================= VIEW 9 ================= -->
+<section class="view" id="v9">
+  <div class="view-head"><div class="num">09</div><div>
+    <div class="tag ending">Evidence · Decision</div>
+    <h2>Noise or spy? The decision test</h2>
+    <p class="q">If Alice and Bob abort above a threshold, how often do they cry wolf, and how often do they catch Eve?</p></div></div>
+  <div class="view-body wide">
+    <div class="story">
+      <p>Alice and Bob reveal <b>m</b> kept bits and abort if the error rate is above <b>τ</b>. Two curves show what they might see: <b class="c-noise">noise only</b> and <b class="c-eve">noise + Eve</b>.</p>
+      <ul class="tight small"><li><b>False alarm:</b> noise alone crosses τ, and a good key is thrown away.</li><li><b>Detection:</b> Eve is present and the test catches her.</li></ul>
+      <div class="notice"><b>Try this:</b> drag the threshold left and right, then press <b>Play m</b>. More check bits pull the curves apart, so you get fewer false alarms <em>and</em> more catches.</div>
+      <div class="explain" id="v9explain" aria-live="polite"></div>
+    </div>
+    <div class="stage">
+      <div class="split wide-left">
+        <div class="chart" id="v9dist"></div>
+        <div class="chart" id="v9roc"></div>
+      </div>
+      <div class="controls">
+        <label class="slider short"><span>check bits m <output id="v9mOut"></output></span><input type="range" id="v9m" min="10" max="400" step="10" value="50"></label>
+        <label class="slider short"><span>threshold τ <output id="v9tOut"></output></span><input type="range" id="v9t" min="0" max="25" step="0.5" value="11"></label>
+        <button class="btn primary small" id="v9play">▶ Play m</button>
+        <button class="btn small" id="v9mc">Check by simulation</button>
+        <button class="btn small" id="v9reset">↺ Reset</button>
+      </div>
+      <div class="readout grid3" id="v9read"></div>
+    </div>
+  </div>
+  <div class="view-foot">Exact binomial probabilities (bars) · “Check by simulation” runs 4,000 seeded trials · f and p come from View 6</div>
+</section>
+
+<!-- ================= VIEW 10 ================= -->
+<section class="view" id="v10">
+  <div class="view-head"><div class="num">10</div><div>
+    <div class="tag ending">Insight · Limits</div>
+    <h2>From errors to a secret key</h2>
+    <p class="q">Why do errors shrink the key, and where does the 11% threshold come from?</p></div></div>
+  <div class="view-body wide">
+    <div class="story">
+      <p>Alice and Bob first fix their errors (error correction), then squeeze out anything Eve could know (<button class="term" data-term="pa">privacy amplification</button>). Both steps cost key bits. What is left is the secret fraction:</p>
+      <div class="eq">r = 1 − 2h(E), &nbsp; h(x) = −x log₂x − (1−x) log₂(1−x)</div>
+      <div class="notice"><b>Try this:</b> press <b>Play</b>, then drag E past 11%. The final key empties. That point is where 11% comes from.</div>
+      <div class="explain" id="v10explain" aria-live="polite"></div>
       <div class="limits">
         <h4>What this model leaves out</h4>
         <ul class="tight">
-          <li>Perfect single photons. Real lasers sometimes emit two, which opens <b>photon number splitting</b> attacks.</li>
-          <li>No photon loss and perfect detectors. Real links lose most photons over distance.</li>
-          <li>Eve only uses intercept and resend. Smarter collective attacks leak less noise.</li>
-          <li>The detection rule here assumes no channel noise (p = 0). With noise, Alice and Bob compare the QBER to a threshold instead (View 6).</li>
-          <li>The public channel must be authenticated, or Eve simply pretends to be Bob.</li>
+          <li>Ideal single photons. Real lasers sometimes send two, which allows photon number splitting attacks.</li>
+          <li>Only the intercept and resend attack. Smarter attacks leak less noise.</li>
+          <li>Long keys (no finite key corrections) and independent errors.</li>
+          <li>QKD protects keys only. Post quantum cryptography (NIST FIPS 203) protects everything else.</li>
         </ul>
       </div>
     </div>
     <div class="stage">
-      <div class="chart" id="v7chart"></div>
+      <div class="chart" id="v10bars"></div>
+      <div class="chart" id="v10curve"></div>
       <div class="controls">
-        <label class="slider eve"><span>Eve intercepts f <output id="v7fOut"></output></span>
-          <input type="range" id="v7f" min="5" max="100" step="5" value="50"></label>
-        <label class="slider"><span>Check bits m <output id="v7mOut"></output></span>
-          <input type="range" id="v7m" min="0" max="120" step="1" value="17"></label>
-        <div class="chips toggles" id="v7compare" role="group" aria-label="Compare interception levels">
-          <span class="muted small">Compare with:</span>
-          <button data-f="25" class="on">f = 25%</button><button data-f="100" class="on">f = 100%</button><button data-f="10">f = 10%</button>
-        </div>
-        <div class="row-btns">
-          <button class="btn primary small" id="v7play">▶ Play m</button>
-          <button class="btn small" id="v7reset">↺ Reset</button>
-          <label class="check"><input type="checkbox" id="v7mc" checked> Monte Carlo dots (400 trials each)</label>
-        </div>
+        <label class="slider short"><span>error rate E <output id="v10eOut"></output></span><input type="range" id="v10e" min="0" max="20" step="0.1" value="14.8"></label>
+        <button class="btn small" id="v10sync">Use View 6 setting</button>
+        <button class="btn primary small" id="v10play">▶ Play</button>
+        <button class="btn small" id="v10reset">↺ Reset</button>
       </div>
-      <div class="readout grid3" id="v7read"></div>
     </div>
   </div>
-  <div class="view-foot">Simulation · lines: exact formula · dots: simulated detection rate over 400 seeded trials · p = 0</div>
+  <div class="view-foot">Simulation · asymptotic key length (Shor and Preskill, 2000) · the sifted key length comes from the selected run in View 8</div>
 </section>
 
 <!-- ================= CONCLUSION ================= -->
 <section class="wrap-up">
-  <h2>So, can Eve stay hidden?</h2>
-  <div class="cards3">
-    <div class="card"><div class="k">1</div><p>Measuring a qubit in the wrong basis gives a random answer, and it changes the qubit. Eve cannot avoid that.</p></div>
-    <div class="card"><div class="k">2</div><p>Intercept and resend pushes the sifted error rate toward <b>25%</b>, growing in a straight line with how much she taps (f/4).</p></div>
-    <div class="card"><div class="k">3</div><p>Checking a few dozen bits exposes a full interception with more than 99% confidence, but noise can give a careful spy some cover.</p></div>
+  <h2>So, can Eve hide? Only inside the noise, and only so far.</h2>
+  <div class="cards4">
+    <div class="card"><div class="k">1</div><p>One short run can mislead. Read the error rate <b>with its interval</b>.</p></div>
+    <div class="card"><div class="k">2</div><p>Noise looks exactly like a spy, so detection is a <b>trade off</b> between false alarms and missed spies.</p></div>
+    <div class="card"><div class="k">3</div><p>More check bits buy <b>fewer false alarms and more catches</b> at the same time.</p></div>
+    <div class="card"><div class="k">4</div><p>11% is not magic. It is where the <b>secret fraction reaches zero</b>, under these assumptions.</p></div>
   </div>
-  <p class="muted center">Quantum key distribution protects the <em>key</em>. The broader defense against quantum attacks on today's encryption is post quantum cryptography (NIST FIPS 203).</p>
 </section>
 
 <!-- ================= MODEL & DATA ================= -->
 <section class="model" id="model">
-  <div class="view-head">
-    <div class="num">∑</div>
-    <div>
-      <div class="tag">Behind the story</div>
-      <h2>Model, data, and verification</h2>
-      <p class="q">Everything above comes from one documented simulation. Here is the model, the data it produces, and the checks that confirm it.</p>
-    </div>
-  </div>
-
+  <div class="view-head"><div class="num">∑</div><div>
+    <div class="tag">Behind the story</div>
+    <h2>Model, data, and verification</h2>
+    <p class="q">Every number on this page comes from the documented model or a cited paper. Here are both, and the checks that confirm them.</p></div></div>
   <div class="model-grid">
     <div class="panel">
-      <h3>1 · Model and assumptions</h3>
-      <div class="eq">|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup>sin(θ/2)|1⟩ &nbsp;→&nbsp; r = (sinθ cosφ, sinθ sinφ, cosθ)</div>
-      <div class="eq">P(0) = (1 + r<sub>z</sub>)/2 = cos²(θ/2) &nbsp;&nbsp; P(+) = (1 + r<sub>x</sub>)/2</div>
-      <div class="eq">QBER = e + p − 2ep, e = f/4 &nbsp;&nbsp; P(detect) = 1 − (1 − f/4)<sup>m</sup></div>
-      <p class="small">Per qubit, the simulator makes exactly 8 seeded random draws (Alice bit, Alice basis, Eve on?, Eve basis, Eve coin, Bob basis, Bob coin, noise flip). Assumptions: ideal single photons, no loss, intercept and resend only, independent bit flip noise p, authenticated public channel. Random numbers come from the seeded <code>mulberry32</code> generator, so every run is reproducible.</p>
+      <h3>1 · Equations and assumptions</h3>
+      <div class="eq">P(0) = cos²(θ/2) &nbsp;·&nbsp; QBER = e + p − 2ep, e = f/4</div>
+      <div class="eq">η = η<sub>det</sub>10<sup>−αL/10</sup> &nbsp;·&nbsp; E<sub>ch</sub> = (½Y<sub>0</sub> + e<sub>d</sub>η)/P<sub>det</sub></div>
+      <div class="eq">r = 1 − 2h(E) &nbsp;·&nbsp; P(abort) = P(k/m &gt; τ), k ~ Binomial(m, E)</div>
+      <p class="small">Each qubit uses exactly 8 seeded draws, the same as Project 1 and <code>sim/bb84_sim.py</code>. Every error is tagged by cause: Eve, noise, or both (which cancel). Assumptions: ideal single photons, intercept and resend only, independent errors, authenticated public channel, asymptotic key length.</p>
     </div>
     <div class="panel">
-      <h3>2 · Variables</h3>
-      <table class="vars">
-        <thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Range</th><th>Views</th></tr></thead>
-        <tbody>
-          <tr><td>θ</td><td>polar angle</td><td>rad</td><td>0 to π</td><td>1, 2, 3</td></tr>
-          <tr><td>φ</td><td>azimuthal angle</td><td>rad</td><td>0 to 2π</td><td>1, 3</td></tr>
-          <tr><td>S</td><td>measurement shots</td><td>count</td><td>1 to ∞</td><td>2</td></tr>
-          <tr><td>N</td><td>qubits sent per run</td><td>count</td><td>8 to 10,000</td><td>4, 5, 6</td></tr>
-          <tr><td>f</td><td>fraction Eve intercepts</td><td>%</td><td>0 to 100</td><td>5, 6, 7</td></tr>
-          <tr><td>p</td><td>channel bit flip rate</td><td>%</td><td>0 to 15</td><td>6</td></tr>
-          <tr><td>R</td><td>runs pooled per point</td><td>count</td><td>1 to 20</td><td>6</td></tr>
-          <tr><td>m</td><td>check bits revealed</td><td>bits</td><td>0 to 120</td><td>7</td></tr>
-          <tr><td>K, QBER</td><td>sifted length, error rate</td><td>bits, %</td><td>derived</td><td>4 to 7</td></tr>
-        </tbody>
-      </table>
+      <h3>2 · Published data (observations)</h3>
+      <table class="vars" id="obsTable"></table>
+      <p class="small muted">Shown with solid marks and cited per row. Never mixed into the simulation.</p>
     </div>
     <div class="panel span2">
-      <h3>3 · Sample records (live from View 5)</h3>
-      <p class="small muted">Schema of table <code>qubit_events</code>. Eve's columns are <code>NULL</code> when she did not intercept (meaningful, never imputed). Unsifted rows are discarded by the protocol, not missing.</p>
+      <h3>3 · Sample records (live from View 6, with error causes)</h3>
       <div class="table-wrap short"><table class="qtable raw" id="sampleTable"></table></div>
-      <div class="row-btns"><button class="btn small" id="dlcsv">⬇ Download this run as CSV</button><button class="btn small" id="cpcsv">⧉ Copy CSV</button><span class="muted small" id="csvMsg"></span></div>
+      <div class="row-btns"><button class="btn small" id="dlcsv">⬇ Download CSV</button><button class="btn small" id="cpcsv">⧉ Copy CSV</button><span class="muted small" id="csvMsg"></span></div>
     </div>
     <div class="panel span2">
-      <h3>4 · Preparation workflow</h3>
+      <h3>4 · Pipeline</h3>
       <div class="pipeline">
-        <div><b>sim/bb84_sim.py</b><span>Python reference simulator</span></div><i>→</i>
-        <div><b>qubit_events_sweep.csv</b><span>220,000 rows · 22 scenarios</span></div><i>→</i>
-        <div><b>sim/aggregate.sql</b><span>SQLite · pooled QBER + 95% CI</span></div><i>→</i>
-        <div><b>qber_by_scenario.csv</b><span>final table</span></div><i>→</i>
-        <div><b>js/model.js</b><span>same algorithm in the browser</span></div><i>→</i>
-        <div><b>Views 1–7</b><span>D3 + custom 3D canvas</span></div>
+        <div><b>sim/bb84_sim.py</b><span>Python reference, cause tags</span></div><i>→</i>
+        <div><b>data/observed.json</b><span>cited published values</span></div><i>→</i>
+        <div><b>sim/aggregate.sql</b><span>SQLite pooled QBER + 95% CI</span></div><i>→</i>
+        <div><b>js/model.js</b><span>same algorithm + channel + statistics</span></div><i>→</i>
+        <div><b>shared state</b><span>f, p, N, m, τ, selection</span></div><i>→</i>
+        <div><b>Views 1–10</b><span>validated explanations</span></div>
       </div>
-<pre class="code">SELECT scenario, f_pct, p_pct,
-       SUM(sifted) AS sifted_bits, SUM(error) AS error_bits,
-       ROUND(100.0 * SUM(error) / NULLIF(SUM(sifted), 0), 2) AS qber_pct   -- pooled, not averaged
-FROM qubit_events GROUP BY scenario, f_pct, p_pct;</pre>
-      <p class="small muted">Why pooled: runs keep different numbers of sifted bits, so averaging per run percentages would overweight short runs. <code>NULLIF</code> turns an empty sifted key into “n/a” instead of a divide by zero.</p>
     </div>
     <div class="panel span2">
       <h3>5 · Verification (runs in your browser)</h3>
       <div class="row-btns"><button class="btn primary small" id="runChecks">▶ Run all checks</button><span class="muted small" id="checkTime"></span></div>
       <ul class="checks" id="checks"></ul>
+      <p class="small muted" id="valLog"></p>
     </div>
   </div>
 </section>
 
 <footer class="foot">
-  <div>Built by <b>David Arosemena</b> for CPS 5745 Interactive Information Visualization (Dr. Kumar), Kean University, Fall 2026.</div>
-  <div class="small muted">References: Bennett &amp; Brassard (1984) BB84 · Shor &amp; Preskill (2000) · Nielsen &amp; Chuang (2010) · NIST FIPS 203 (2024) · IBM Quantum Learning. AI assistance (Claude, Anthropic) was used for drafting code and text; the author verified the model with the checks above.</div>
+  <div>Built by <b>David Arosemena</b> for CPS 5745 Interactive Information Visualization (Dr. Kumar), Kean University, Fall 2026. Project 1 remains available at <a href="midterm/">/midterm/</a>.</div>
+  <div class="small muted">References: Bennett &amp; Brassard (1984) · Shor &amp; Preskill (2000) · Ma, Qi, Zhao &amp; Lo (2005) · Boaron et al. (2018) · Wang et al. (2022) · Li et al. (2023) · Gidney &amp; Ekerå (2021) · Gidney (2025) · Mosca (2018) · Wilson (1927) · NIST FIPS 203 (2024) · IEEE VIS 2026 works by Petek et al., Fygenson et al., and Battula et al. AI assistance (Claude, Anthropic) was used for drafting code and text; the author verified the model with the checks above.</div>
 </footer>
 
 </main>
@@ -460,7 +462,11 @@ FROM qubit_events GROUP BY scenario, f_pct, p_pct;</pre>
 
 <script src="vendor/d3.min.js"></script>
 <script src="js/model.js"></script>
+<script src="data/observed.js"></script>
 <script src="js/bloch.js"></script>
-<script src="js/app.js"></script>
+<script src="js/core.js"></script>
+<script src="js/views-context.js"></script>
+<script src="js/views-mechanism.js"></script>
+<script src="js/views-evidence.js"></script>
 </body>
 </html>

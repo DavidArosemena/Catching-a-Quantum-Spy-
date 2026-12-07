@@ -54,6 +54,7 @@ class Row:
     noise_flip: int
     sifted: int
     error: int
+    cause: str
 
 
 def simulate_bb84(N: int, f: float, p: float, seed: int) -> list[Row]:
@@ -75,21 +76,70 @@ def simulate_bb84(N: int, f: float, p: float, seed: int) -> list[Row]:
             e_basis = e_basis_draw
             e_bit = a_bit if e_basis == a_basis else e_rand
             sent_bit, sent_basis = e_bit, e_basis
-        b_bit = sent_bit if b_basis == sent_basis else b_rand
-        if flip:
-            b_bit ^= 1
+        b_pre = sent_bit if b_basis == sent_basis else b_rand   # Bob's bit before noise
+        b_bit = b_pre ^ 1 if flip else b_pre
         sifted = a_basis == b_basis
+        eve_err = sifted and b_pre != a_bit                      # only Eve can cause this
         error = sifted and a_bit != b_bit
+        cause = "none"
+        if sifted:
+            if eve_err and not flip:
+                cause = "eve"
+            elif flip and not eve_err:
+                cause = "noise"
+            elif eve_err and flip:
+                cause = "cancelled"
         rows.append(Row(seed, i, a_bit, B[a_basis], int(eve_on),
                         None if e_basis is None else B[e_basis], e_bit,
-                        B[b_basis], b_bit, int(flip), int(sifted), int(error)))
+                        B[b_basis], b_bit, int(flip), int(sifted), int(error), cause))
     return rows
 
 
 def summarize(rows: list[Row]) -> dict:
     s = sum(r.sifted for r in rows)
     e = sum(r.error for r in rows)
-    return {"N": len(rows), "sifted": s, "errors": e, "qber": (e / s) if s else None}
+    ee = sum(1 for r in rows if r.error and r.cause == "eve")
+    return {"N": len(rows), "sifted": s, "errors": e, "err_eve": ee, "err_noise": e - ee,
+            "qber": (e / s) if s else None}
+
+
+# ---------- channel, statistics, key ----------
+def h2(x: float) -> float:
+    return 0.0 if x <= 0 or x >= 1 else -x * math.log2(x) - (1 - x) * math.log2(1 - x)
+
+
+def secret_fraction(E: float) -> float:
+    return 1 - 2 * h2(E)
+
+
+def channel(L, alpha, eta_det, Y0, ed):
+    eta = eta_det * 10 ** (-alpha * L / 10)
+    p_det = Y0 + eta - Y0 * eta
+    E = (0.5 * Y0 + ed * eta) / p_det
+    r = secret_fraction(E)
+    return {"eta": eta, "p_det": p_det, "E": E, "r": r, "rate": 0.5 * p_det * max(0.0, r)}
+
+
+def binom_pmf(k: int, n: int, q: float) -> float:
+    if q <= 0:
+        return 1.0 if k == 0 else 0.0
+    if q >= 1:
+        return 1.0 if k == n else 0.0
+    return math.exp(math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+                    + k * math.log(q) + (n - k) * math.log(1 - q))
+
+
+def reject_prob(m: int, q: float, tau: float) -> float:
+    k_min = math.floor(tau * m + 1e-9) + 1
+    return min(1.0, sum(binom_pmf(k, m, q) for k in range(k_min, m + 1)))
+
+
+def wilson(k: int, n: int, z: float = 1.96):
+    ph = k / n
+    d = 1 + z * z / n
+    c = (ph + z * z / (2 * n)) / d
+    hw = z * math.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / d
+    return max(0.0, c - hw), min(1.0, c + hw)
 
 
 def theory_qber(f: float, p: float) -> float:
