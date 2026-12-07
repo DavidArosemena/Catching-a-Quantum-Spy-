@@ -1,0 +1,20 @@
+{
+  "note": "Published observations used by Views 1 and 7. Each row cites its source. Kept separate from the simulation.",
+  "channel_defaults": {"alpha_dB_per_km": 0.21, "e_d": 0.033, "Y0": 1.7e-6, "eta_det": 0.045,
+    "source": "Ma, Qi, Zhao and Lo, Practical decoy state for quantum key distribution, Phys. Rev. A 72, 012326 (2005), Table 1 (GYS)",
+    "url": "https://arxiv.org/abs/quant-ph/0503005"},
+  "experiments": [
+    {"year": 2023, "distance_km": 10, "key_rate_bps": 115800000, "protocol": "decoy BB84 (time-bin)", "fiber": "standard",
+     "source": "Li et al., High-rate quantum key distribution exceeding 110 Mb/s, Nature Photonics 17, 416 (2023)", "url": "https://www.nature.com/articles/s41566-023-01166-4"},
+    {"year": 2018, "distance_km": 405, "key_rate_bps": 6.5, "protocol": "three-state time-bin, one decoy", "fiber": "ultralow-loss",
+     "source": "Boaron et al., Secure quantum key distribution over 421 km of optical fiber, Phys. Rev. Lett. 121, 190502 (2018)", "url": "https://doi.org/10.1103/PhysRevLett.121.190502"},
+    {"year": 2022, "distance_km": 833.8, "key_rate_bps": 0.014, "protocol": "twin-field QKD", "fiber": "ultralow-loss",
+     "source": "Wang et al., Twin-field quantum key distribution over 830-km fibre, Nature Photonics 16, 154 (2022)", "url": "https://doi.org/10.1038/s41566-021-00928-2"}
+  ],
+  "rsa2048_estimates": [
+    {"year": 2021, "noisy_qubits": 20000000, "runtime": "about 8 hours",
+     "source": "Gidney and Ekera, How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits, Quantum 5, 433 (2021)", "url": "https://doi.org/10.22331/q-2021-04-15-433"},
+    {"year": 2025, "noisy_qubits": 1000000, "qualifier": "fewer than", "runtime": "less than a week",
+     "source": "Gidney, How to factor 2048 bit RSA integers with less than a million noisy qubits, arXiv:2505.15917 (2025)", "url": "https://arxiv.org/abs/2505.15917"}
+  ]
+}
